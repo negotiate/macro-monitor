@@ -10,6 +10,20 @@ import collect
 from transforms import lagged, align_subtract, derived
 
 class MacroTests(unittest.TestCase):
+    def test_verified_seed_preserves_real_cache_and_restricted_status(self):
+        import csv,tempfile
+        from seed_cache import supplement
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);row=dict(id='X',status='ok',name='Test',rights='Public Domain: Citation Requested',frequency='Monthly',source='BLS via FRED',unit='Index',seasonal_adjustment='SA',source_updated='Dec 10, 2026',release_date='未提供 / 未核验',last_success='2026-12-10T00:00:00Z',url='https://fred.stlouisfed.org/series/X',release_basis='',release_url='')
+            with (p/'metadata.csv').open('w',encoding='utf-8',newline='') as f:
+                writer=csv.DictWriter(f,fieldnames=row.keys());writer.writeheader();writer.writerow(row)
+            (p/'points-00.json').write_text(json.dumps({'X':[[20261101,0],[20261201,2]]}))
+            seed=supplement({},p)['X'];self.assertEqual(seed['status'],'stale');self.assertEqual(seed['points'][0]['value'],0)
+            self.assertEqual(seed['lastSuccessAt'],'2026-12-10T00:00:00Z')
+            recent={'points':[{'date':'2026-12-01','value':3}]}
+            self.assertEqual(supplement({'X':recent},p)['X'],recent)
+            restricted={'metadata':{'rights':'Copyrighted: Pre-Approval Required'},'points':[]}
+            self.assertEqual(supplement({'X':restricted},p)['X'],restricted)
     def test_host_circuit_breaker_limits_repeated_transport_failures(self):
         from urllib.error import URLError
         collect._host_failures.clear()

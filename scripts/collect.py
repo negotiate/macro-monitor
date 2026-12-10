@@ -375,6 +375,9 @@ def run(output: Path):
     if output.exists():
         # Invalid local JSON is a hard failure; never silently destroy a cache.
         old = {d['id']: d for d in json.loads(output.read_text(encoding='utf-8'))['datasets']}
+    if output.resolve()==(ROOT/'public/data/snapshot.json').resolve():
+        from seed_cache import supplement
+        old=supplement(old,ROOT/'scripts/seed')
     with _host_lock:_host_failures.clear()
     now = datetime.now(timezone.utc).isoformat()
     def collect_and_report(s):
