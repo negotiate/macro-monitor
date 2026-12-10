@@ -17,10 +17,6 @@
 
 金额归一为十亿美元，利率保留官方百分数。SRF 与 ON RRP 是操作流量/接受金额，TGA 与 H.4.1 是账户/资产余额，不混用。没有计算“净流动性”代理指标，以免把不同日期、口径混为同一时点。
 
-## 全球市场行情
-
-使用 [TradingView 官方 Mini Chart](https://www.tradingview.com/widget-docs/widgets/charts/mini-chart/) 组件直接展示 `NASDAQ:SOX`、`NASDAQ:NBI`、`COMEX:GC1!` 和 `TSE:TOPIX`，保留归属与跳转原始行情链接。四个符号均已核验原始行情页存在。交易所授权及网络条件可能导致延迟、行情不可嵌入或组件加载失败，详见 [TradingView 数据 FAQ](https://www.tradingview.com/widget-docs/faq/data/)。黄金为 COMEX 近月连续合约，并非固定月份合约。本项目不抓取、缓存或再发布这些第三方行情数值。
-
 ## 再使用依据
 
 - [Fiscal Data Licensing](https://fiscaldata.treasury.gov/about-us/#licensing)：允许复制、适配、再分发，适用于商业和非商业用途。页面/JSON 保留原始来源。
