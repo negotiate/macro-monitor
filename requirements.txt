@@ -1,0 +1,3 @@
+# Python 3.12+, standard library only. No API keys required for the MVP.
+# Windows may need the tzdata package for zoneinfo if no system IANA database exists.
+tzdata==2025.2; sys_platform == "win32"

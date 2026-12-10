@@ -1,0 +1,68 @@
+name: Collect and deploy Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: macro-monitor-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: npm ci
+      - run: python -m unittest discover -s tests -v
+      - run: npm test
+      - name: Collect official data, preserving successful cache
+        id: collect
+        continue-on-error: true
+        env:
+          COLLECTOR_USER_AGENT: macro-monitor/0.1 personal research
+          # Future keys use Secrets here, never VITE_* or JSON. MVP needs no key.
+        run: python scripts/collect.py
+      - name: Report unavailable sources
+        if: steps.collect.outcome == 'failure'
+        run: echo '::warning::All collectors failed. Deploying retained data with missing/stale indicators.'
+      - name: Save cache for the next run
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: update official data snapshot [skip ci]'
+            git push
+          fi
+      - name: Build project Pages path
+        env:
+          VITE_BASE_PATH: ${{ vars.PAGES_BASE_PATH || format('/{0}/', github.event.repository.name) }}
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
