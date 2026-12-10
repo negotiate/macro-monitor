@@ -46,6 +46,7 @@ npm run build
 - 沿用 `.github/workflows/pages.yml`：main 推送、手动或 UTC 每小时第 17 分钟，测试→采集→校验→缓存提交→构建→部署。北京时间也是每小时第 17 分钟；Actions 可能延迟。
 - Pages Source 使用 GitHub Actions。默认 `/macro-monitor/`；独立域名或用户主页用 Repository Variable `PAGES_BASE_PATH=/`。未改变现有环境权限或 Secrets。
 - PR 独立测试和构建，不进行带 key 的采集。远程 CI/部署需以实际运行结果为准。
+- 子分支 `codex/official-nowcast-calendars` 可独立运行 `.github/workflows/branch-preview.yml`，验证源站采集、更新本分支缓存并上传静态预览产物；不会向 Pages 发布或更新 `main`。
 
 ## 覆盖边界
 
