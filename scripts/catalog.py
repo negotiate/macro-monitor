@@ -120,8 +120,8 @@ for group, rows in GROUPS.items():
 OFFICIAL_LINKS = [
  dict(name='QRA 季度再融资与融资估算', group='财政与美债', url='https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding', reason='QRA 指标抓取最近一期公告与下一期明确日期；融资金额见官方文件，不从惯例推算日程。'),
  dict(name='TIC 国际资本流动及海外美债持仓', group='财政与美债', url='https://home.treasury.gov/data/treasury-international-capital-tic-system', reason='已接入 TIC 表 5 总持仓及日本、中国大陆持仓；跨境净流量及全国家历史表尚未接入。'),
- dict(name='Inflation Nowcast', group='通胀', url='https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting', reason='预测值与正式统计分开；未核验稳定机器接口。'),
- dict(name='NY Fed 发布安排与市场操作', group='日历', url='https://www.newyorkfed.org/markets', reason='官方发布与操作安排入口；不编造日程。'),
- dict(name='Fed 统计发布安排', group='日历', url='https://www.federalreserve.gov/releases/calendar.htm', reason='官方统计日历入口；自动解析待接入。'),
+ dict(name='Inflation Nowcast', group='通胀', url='https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting', reason='已接入官方预测表，环比、同比、季度折年率；仅当前官方预测期，不伪造历史预测。'),
+ dict(name='NY Fed 发布安排与市场操作', group='日历', url='https://www.newyorkfed.org/research/calendars/nationalecon_cal', reason='已接入官方经济指标日历；全部市场操作安排仍以纽约联储市场操作页为准。'),
+ dict(name='Fed 统计发布安排', group='日历', url='https://www.federalreserve.gov/data/releaseschedule.htm', reason='已接入官方 JSON 统计发布日历；日期和时刻以原始安排为准。'),
  dict(name='Treasury 拍卖日程', group='日历', url='https://www.treasurydirect.gov/auctions/upcoming/', reason='以官方最新安排为准。'),
 ]

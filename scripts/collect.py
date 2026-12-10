@@ -279,7 +279,8 @@ SOURCES = [
 ]
 
 
-SOURCES += macro_sources() + extra_sources()
+from additional import sources as calendar_nowcast_sources
+SOURCES += macro_sources() + extra_sources() + calendar_nowcast_sources()
 
 
 def validate(payload):
@@ -307,6 +308,7 @@ def collect_one(source, previous, now):
     elif sid.startswith('ny_'): result['group']='美国流动性'
     elif sid in ('buybacks','auctions','bill_share','interest','maturities','qra') or sid.startswith(('funding_','tax_','tic_')): result['group']='财政与美债'
     elif sid=='ACMTP10': result['group']='金融风险'
+    elif sid.startswith('nowcast_'): result['group']='通胀';result['kind']='forecast'
     if sid in ('sofr', 'sofr_iorb', 'rrp', 'srf') or sid.startswith('ny_'):
         result['attribution'] = NY_NOTICE.replace('© 2026', '© ' + now[:4])
         if sid == 'sofr_iorb':
@@ -315,10 +317,10 @@ def collect_one(source, previous, now):
         payload = loader()
         if payload.get('unavailableReason'):
             meta=payload.get('metadata') or {}
-            result.update(metadata=meta,unit=meta.get('originalUnit',unit),source=meta.get('publisher',publisher)+' via FRED' if meta.get('publisher') else publisher,error=payload['unavailableReason'],points=[],items=[],status='missing')
+            result.update(metadata=meta,unit=meta.get('originalUnit',unit),source=meta.get('publisher',publisher)+' via FRED' if entry and meta.get('publisher') else publisher,error=payload['unavailableReason'],points=[],items=[],status='missing')
             return result
         validate(payload)
-        if payload.get('metadata'):
+        if payload.get('metadata') and entry:
             freq=payload['metadata']['frequency'].lower()
             result['maxAgeDays']= 200 if 'quarter' in freq else 75 if 'month' in freq else 16 if 'week' in freq else 5
         if sid == 'h41' or sid.startswith('tic_'):

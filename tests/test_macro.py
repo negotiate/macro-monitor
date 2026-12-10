@@ -5,10 +5,33 @@ import unittest
 from unittest.mock import patch
 import json
 import macro
+import additional
 import collect
 from transforms import lagged, align_subtract, derived
 
 class MacroTests(unittest.TestCase):
+    def test_fed_calendar_multiple_dates_and_dst(self):
+        from datetime import date
+        raw=json.dumps({'events':[{'month':'2026-07','days':'2, 3','title':'H.4.1','time':'4:30 p.m.'},{'month':'','days':'5','title':'No date'},{}]}).encode()
+        result=additional.parse_fed_calendar(raw,date(2026,7,1))
+        self.assertEqual([x['date'] for x in result],['2026-07-02T16:30:00-04:00','2026-07-03T16:30:00-04:00'])
+
+    def test_ny_calendar_uses_explicit_month_and_times(self):
+        raw=b'<td class="ts-data-table-head"><div>July 2026</div></td><a href="/research/calendars/i-aug26.html">NEXT MONTH</a><table class="research-table-1col greyborder"><div>03<br/><br/><span class="ts-accordion-content"><a href="/x">Example</a><br/>(08:30)</span></div></table>'
+        events,next_url=additional.parse_ny_calendar(raw)
+        self.assertEqual(events[0]['date'],'2026-07-03T08:30:00-04:00')
+        self.assertTrue(next_url.endswith('i-aug26.html'))
+
+    def test_nowcast_blank_released_measure_is_not_zero(self):
+        from datetime import date
+        tables=[]
+        for mode,caption in additional.CAPTIONS.items():
+            period='2026:Q3' if mode=='quarter' else 'July 2026'
+            tables.append(f'<caption>{caption}</caption><tbody><tr><td>{period}</td><td></td><td>0</td><td>1.1</td><td>1.2</td><td>7/3</td></tr></tbody>')
+        result=additional.parse_nowcasts(''.join(tables).encode(),date(2026,7,3))
+        self.assertEqual(result['mom'][0]['cpi'],[])
+        self.assertEqual(result['mom'][0]['core_cpi'][0]['value'],0)
+        self.assertEqual(result['quarter'][1],'2026-07-03')
     def test_calendar_lags_do_not_cross_missing_months(self):
         p=[dict(date='2026-01-01',value=100),dict(date='2026-03-01',value=103)]
         self.assertEqual(lagged(p),[])

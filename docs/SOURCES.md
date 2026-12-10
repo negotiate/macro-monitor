@@ -64,4 +64,11 @@ H.4.1 官方 DDP 已公告将在 2027 年退出部分下载功能。项目直接
 
 ### 尚未自动化的部分
 
-Nowcast 稳定下载接口未核验；ICE OAS 需要预先许可；Fed 全部统计日程及 NY Fed 全部操作日程提供官方入口；QRA 金额/文件内容、TIC 完整国家及流量历史尚未结构化。BEA/BLS 数值主要通过 FRED 官方镜像，当前未实现独立 BEA API/BLS API 回退，不要求用户提供这些 key。
+ICE OAS 需要预先许可；NY Fed 全部市场操作日程提供官方入口；QRA 金额/文件内容、TIC 完整国家及流量历史尚未结构化。BEA/BLS 数值主要通过 FRED 官方镜像，当前未实现独立 BEA API/BLS API 回退，不要求用户提供这些 key。
+
+
+### 补齐官方 Nowcast 与发布日历
+
+- [Cleveland Fed Inflation Nowcasting](https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting)：按三个明确表题与六列数据解析 CPI、核心 CPI、PCE、核心 PCE 的环比、同比及季折年率。预测所属期间与网站显示更新时间分别保存，空白表示实际已公布或暂无预测，不使用零填。最新官方表不包含完整历史预测版本；此处不积累历史版本。按 [Cleveland Fed 使用条款](https://www.clevelandfed.org/privacy) 限非商业个人研究并注明来源，不代表官方数据或政策预测。
+- [Fed 官方统计日历](https://www.federalreserve.gov/data/releaseschedule.htm) 页面公开 JSON `https://www.federalreserve.gov/data/statcalendar.json`：按月份及逗号分隔日期展开，时刻采用 America/New_York；无月份记录跳过。
+- [NY Fed Economic Indicators Calendar](https://www.newyorkfed.org/research/calendars/nationalecon_cal)：解析官方表头年月、日期编号、明确 HH:MM 时刻及原始来源链接；仅跟随官方明确下一月链接，UTC 换算遵循美国东部夏令时。
