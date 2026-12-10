@@ -1,15 +1,24 @@
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 spec = importlib.util.spec_from_file_location('collect', Path(__file__).resolve().parents[1] / 'scripts/collect.py')
 c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 
 class CollectTests(unittest.TestCase):
+    def test_iorb_official_series_and_same_date_spread(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w') as z:
+            z.writestr('PRATES_data.xml', '<root><Series SERIES_NAME="RESBME_N.D" UNIT="Percent"><Obs OBS_STATUS="A" TIME_PERIOD="2026-12-01" OBS_VALUE="9"/></Series><Series SERIES_NAME="RESBM_N.D" UNIT="Percent"><Obs OBS_STATUS="A" TIME_PERIOD="2026-12-01" OBS_VALUE="4.15"/><Obs OBS_STATUS="A" TIME_PERIOD="2026-12-02" OBS_VALUE="4.15"/></Series></root>')
+        rates = c.parse_iorb(raw.getvalue())
+        self.assertEqual(c.spread_points([{'date':'2026-12-02','value':4.10},{'date':'2026-12-01','value':4.25},{'date':'2026-12-03','value':4.20}], rates), [{'date':'2026-12-01','value':10.0},{'date':'2026-12-02','value':-5.0}])
+
     def test_yields_namespaces_nulls_and_real_rates(self):
         xml = b'<feed xmlns:m="urn:m" xmlns:d="urn:d"><m:properties><d:NEW_DATE>2026-12-01T00:00:00</d:NEW_DATE><d:BC_2YEAR>0</d:BC_2YEAR><d:BC_10YEAR m:null="true"/><d:TC_5YEAR>1.75</d:TC_5YEAR></m:properties></feed>'
         self.assertEqual(c.parse_yields(xml), [{'date':'2026-12-01','tenor':'2Y','value':0}, {'date':'2026-12-01','tenor':'5Y','value':1.75}])

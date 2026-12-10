@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
 import json
+import io
 import math
 import os
 from pathlib import Path
@@ -19,12 +20,14 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NY = 'https://markets.newyorkfed.org/api'
 FED = 'https://www.federalreserve.gov'
 TREASURY = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml'
 FISCAL = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance'
+IORB_XML = FED + '/releases/prates/data/FRB_PRATES_xml.zip'
 NY_NOTICE = ('© 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. '
              'The SOFR data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the SOFR data by Macro Monitor, does not endorse any particular republication, and has no liability for your use. '
              'Macro Monitor is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by Macro Monitor. '
@@ -90,6 +93,35 @@ def yields(real=False):
 def sofr():
     data = json.loads(fetch(NY + '/rates/secured/sofr/last/90.json'))['refRates']
     return {'points': [{'date': d['effectiveDate'], 'value': number(d['percentRate'])} for d in data if d['type'] == 'SOFR']}
+
+
+def parse_iorb(raw: bytes) -> dict[str, float]:
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        root = ET.fromstring(archive.read('PRATES_data.xml'))
+    rates = {}
+    for series in root.iter():
+        if local(series.tag) != 'Series' or series.get('SERIES_NAME') != 'RESBM_N.D':
+            continue
+        if series.get('UNIT') != 'Percent':
+            raise ValueError('unexpected IORB unit')
+        for obs in series:
+            if local(obs.tag) != 'Obs' or obs.get('OBS_STATUS') != 'A':
+                continue
+            rates[obs.attrib['TIME_PERIOD']] = number(obs.attrib['OBS_VALUE'])
+    if not rates:
+        raise ValueError('IORB observations missing')
+    return rates
+
+
+def spread_points(sofr_points: list[dict], iorb_rates: dict[str, float]) -> list[dict]:
+    # Match by effective date. Rates are percentage points; convert to basis points.
+    points = [{'date': p['date'], 'value': round((p['value'] - iorb_rates[p['date']]) * 100, 6)}
+              for p in sofr_points if p['date'] in iorb_rates]
+    return sorted(points, key=lambda p: p['date'])
+
+
+def sofr_iorb():
+    return {'points': spread_points(sofr()['points'], parse_iorb(fetch(IORB_XML)))}
 
 
 def parse_operations(raw: bytes, reverse: bool) -> list[dict]:
@@ -229,7 +261,7 @@ def calendar():
 SOURCES = [
     ('yields', '美国国债收益率', '美国财政部', 'https://home.treasury.gov/treasury-daily-interest-rate-xml-feed', '%', 5, '每日票面收益率曲线；2、5、10、30 年。', lambda: yields()),
     ('real', 'TIPS 实际利率', '美国财政部', 'https://home.treasury.gov/treasury-daily-interest-rate-xml-feed', '%', 5, 'TIPS 实际收益率；不等同于通胀预测。', lambda: yields(True)),
-    ('sofr', 'SOFR', '纽约联储', 'https://www.newyorkfed.org/markets/reference-rates/sofr', '%', 5, '按生效日显示；原始基准利率，非实时行情。', sofr),
+    ('sofr_iorb', 'SOFR − IORB', '纽约联储 SOFR / 美联储理事会 IORB', 'https://www.federalreserve.gov/monetarypolicy/reserve-balances.htm', 'bp', 5, '同一生效日期 SOFR 减 IORB，乘 100 换算基点；缺少任一原始观测则跳过该日期。', sofr_iorb),
     ('rrp', 'ON RRP', '纽约联储', 'https://www.newyorkfed.org/markets/desk-operations/reverse-repo', '十亿美元', 5, '隔夜逆回购接受金额；按操作日期汇总，不是 H.4.1 全部逆回购余额。', lambda: operations(True)),
     ('srf', 'SRF', '纽约联储', 'https://www.newyorkfed.org/markets/desk-operations/repo', '十亿美元', 5, '隔夜 Full Allotment 回购接受金额日内合计；当日数据可能尚不完整，不是未到期余额。', lambda: operations(False)),
     ('tga', 'TGA 财政部账户', '美国财政部 Fiscal Data', 'https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/operating-cash-balance', '十亿美元', 5, 'Daily Treasury Statement：TGA Closing Balance 行，当日收盘余额。', tga),
@@ -257,8 +289,10 @@ def collect_one(source, previous, now):
     result = dict(id=sid, name=name, source=publisher, sourceUrl=url, unit=unit, maxAgeDays=max_age, note=note,
                   attemptedAt=now, lastSuccessAt=previous.get('lastSuccessAt'), points=previous.get('points', []),
                   items=previous.get('items', []), error=None, status='missing')
-    if sid in ('sofr', 'rrp', 'srf'):
+    if sid in ('sofr', 'sofr_iorb', 'rrp', 'srf'):
         result['attribution'] = NY_NOTICE.replace('© 2026', '© ' + now[:4])
+        if sid == 'sofr_iorb':
+            result['attribution'] += ' SOFR − IORB is calculated by Macro Monitor using Federal Reserve Board IORB data.'
     try:
         payload = loader()
         validate(payload)

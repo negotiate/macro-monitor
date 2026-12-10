@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | 国债名义收益率 | [Treasury XML 文档](https://home.treasury.gov/treasury-daily-interest-rate-xml-feed)；`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026` | `NEW_DATE`，`BC_2YEAR/5YEAR/10YEAR/30YEAR`，百分数，工作日 | 通过 |
 | TIPS 实际利率 | 同接口 `data=daily_treasury_real_yield_curve` | `TC_5YEAR/10YEAR/30YEAR`，百分数；TIPS 无 2Y，不补造 | 通过 |
-| SOFR | [NY Fed API 文档](https://markets.newyorkfed.org/static/docs/markets-api.html)；`/api/rates/secured/sofr/last/90.json` | `effectiveDate` 与 `percentRate`，百分数，工作日 | 通过 |
+| SOFR − IORB | [NY Fed API 文档](https://markets.newyorkfed.org/static/docs/markets-api.html)；`/api/rates/secured/sofr/last/90.json`；[Fed Board IORB](https://www.federalreserve.gov/monetarypolicy/reserve-balances.htm)；[官方 XML](https://www.federalreserve.gov/releases/prates/data/FRB_PRATES_xml.zip) | SOFR `effectiveDate` / `percentRate`，IORB XML `RESBM_N.D` / `TIME_PERIOD` / `OBS_VALUE`；同一日期两项百分数相减乘 100 得基点；缺失日期跳过 | 实测 90 个匹配日期 |
 | ON RRP | NY Fed `/api/rp/reverserepo/all/results/last/200.json` | `Results`、`Overnight`、`Fixed Rate`；按 operationId 去重后按 operationDate 合计 totalAmtAccepted，美元除 1e9 | 通过 |
 | SRF | NY Fed `/api/rp/repo/all/results/last/200.json` | `Results`、`Repo`、`Overnight`、`Full Allotment`；排除 note 标记测试/小额演练，同日合计。当天可能仅含已公布场次 | 通过 |
 | TGA | [Fiscal Data API 文档](https://fiscaldata.treasury.gov/api-documentation/)；`https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?sort=-record_date&page[size]=500` | 精确匹配 `Treasury General Account (TGA) Closing Balance` 行；当前 schema 的当日值在 `open_today_bal`，`close_today_bal` 为 null；百万美元除 1000 | 通过 |
@@ -16,6 +16,10 @@
 | 经济日历 | [BLS 计划](https://www.bls.gov/schedule/)；`https://www.bls.gov/schedule/news_release/bls.ics` | 官方 ICS，TZID / UTC 时间，界面转 Asia/Shanghai；不推算未来日程 | HTTP 403，缺失 |
 
 金额归一为十亿美元，利率保留官方百分数。SRF 与 ON RRP 是操作流量/接受金额，TGA 与 H.4.1 是账户/资产余额，不混用。没有计算“净流动性”代理指标，以免把不同日期、口径混为同一时点。
+
+## 全球市场行情
+
+使用 [TradingView 官方 Mini Chart](https://www.tradingview.com/widget-docs/widgets/charts/mini-chart/) 组件直接展示 `NASDAQ:SOX`、`NASDAQ:NBI`、`COMEX:GC1!` 和 `TSE:TOPIX`，保留归属与跳转原始行情链接。四个符号均已核验原始行情页存在。交易所授权及网络条件可能导致延迟、行情不可嵌入或组件加载失败，详见 [TradingView 数据 FAQ](https://www.tradingview.com/widget-docs/faq/data/)。黄金为 COMEX 近月连续合约，并非固定月份合约。本项目不抓取、缓存或再发布这些第三方行情数值。
 
 ## 再使用依据
 
