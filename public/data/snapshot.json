@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T15:02:01.730758+00:00",
+  "generatedAt": "2026-12-10T15:24:21.935161+00:00",
   "datasets": [
     {
       "id": "yields",
@@ -10,8 +10,8 @@
       "unit": "%",
       "maxAgeDays": 5,
       "note": "每日票面收益率曲线；2、5、10、30 年。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
           "date": "2025-05-05",
@@ -8026,8 +8026,8 @@
       "unit": "%",
       "maxAgeDays": 5,
       "note": "TIPS 实际收益率；不等同于通胀预测。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
           "date": "2025-01-02",
@@ -15295,381 +15295,381 @@
       "status": "ok"
     },
     {
-      "id": "sofr",
-      "name": "SOFR",
-      "source": "纽约联储",
-      "sourceUrl": "https://www.newyorkfed.org/markets/reference-rates/sofr",
-      "unit": "%",
+      "id": "sofr_iorb",
+      "name": "SOFR − IORB",
+      "source": "纽约联储 SOFR / 美联储理事会 IORB",
+      "sourceUrl": "https://www.federalreserve.gov/monetarypolicy/reserve-balances.htm",
+      "unit": "bp",
       "maxAgeDays": 5,
-      "note": "按生效日显示；原始基准利率，非实时行情。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "note": "同一生效日期 SOFR 减 IORB，乘 100 换算基点；缺少任一原始观测则跳过该日期。",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
-          "date": "2026-12-09",
-          "value": 3.91
-        },
-        {
-          "date": "2026-12-08",
-          "value": 3.91
-        },
-        {
-          "date": "2026-12-07",
-          "value": 3.91
-        },
-        {
-          "date": "2026-12-04",
-          "value": 3.91
-        },
-        {
-          "date": "2026-12-03",
-          "value": 3.93
-        },
-        {
-          "date": "2026-12-02",
-          "value": 3.99
-        },
-        {
-          "date": "2026-12-01",
-          "value": 4.02
-        },
-        {
-          "date": "2026-11-30",
-          "value": 4.03
-        },
-        {
-          "date": "2026-11-27",
-          "value": 3.98
-        },
-        {
-          "date": "2026-11-25",
-          "value": 3.95
-        },
-        {
-          "date": "2026-11-24",
-          "value": 3.94
-        },
-        {
-          "date": "2026-11-23",
-          "value": 3.92
-        },
-        {
-          "date": "2026-11-20",
-          "value": 3.92
-        },
-        {
-          "date": "2026-11-19",
-          "value": 3.91
-        },
-        {
-          "date": "2026-11-18",
-          "value": 3.9
-        },
-        {
-          "date": "2026-11-17",
-          "value": 3.92
-        },
-        {
-          "date": "2026-11-16",
-          "value": 3.93
-        },
-        {
-          "date": "2026-11-13",
-          "value": 3.9
-        },
-        {
-          "date": "2026-11-12",
-          "value": 3.9
-        },
-        {
-          "date": "2026-11-10",
-          "value": 3.89
-        },
-        {
-          "date": "2026-11-09",
-          "value": 3.88
-        },
-        {
-          "date": "2026-11-06",
-          "value": 3.89
-        },
-        {
-          "date": "2026-11-05",
-          "value": 3.92
-        },
-        {
-          "date": "2026-11-04",
-          "value": 3.94
-        },
-        {
-          "date": "2026-11-03",
-          "value": 3.97
-        },
-        {
-          "date": "2026-11-02",
-          "value": 3.95
-        },
-        {
-          "date": "2026-10-30",
-          "value": 3.95
-        },
-        {
-          "date": "2026-10-29",
-          "value": 3.94
-        },
-        {
-          "date": "2026-10-28",
-          "value": 3.94
-        },
-        {
-          "date": "2026-10-27",
-          "value": 3.95
-        },
-        {
-          "date": "2026-10-26",
-          "value": 3.93
-        },
-        {
-          "date": "2026-10-23",
-          "value": 3.92
-        },
-        {
-          "date": "2026-10-22",
-          "value": 3.9
-        },
-        {
-          "date": "2026-10-21",
-          "value": 3.88
-        },
-        {
-          "date": "2026-10-20",
-          "value": 3.88
-        },
-        {
-          "date": "2026-10-19",
-          "value": 3.87
-        },
-        {
-          "date": "2026-10-16",
-          "value": 3.88
-        },
-        {
-          "date": "2026-10-15",
-          "value": 3.89
-        },
-        {
-          "date": "2026-10-14",
-          "value": 3.88
-        },
-        {
-          "date": "2026-10-13",
-          "value": 3.89
-        },
-        {
-          "date": "2026-10-09",
-          "value": 3.87
-        },
-        {
-          "date": "2026-10-08",
-          "value": 3.87
-        },
-        {
-          "date": "2026-10-07",
-          "value": 3.88
-        },
-        {
-          "date": "2026-10-06",
-          "value": 3.9
-        },
-        {
-          "date": "2026-10-05",
-          "value": 3.89
-        },
-        {
-          "date": "2026-10-02",
-          "value": 3.88
-        },
-        {
-          "date": "2026-10-01",
-          "value": 3.87
-        },
-        {
-          "date": "2026-09-30",
-          "value": 3.9
-        },
-        {
-          "date": "2026-09-29",
-          "value": 3.88
-        },
-        {
-          "date": "2026-09-28",
-          "value": 3.9
-        },
-        {
-          "date": "2026-09-25",
-          "value": 3.9
-        },
-        {
-          "date": "2026-09-24",
-          "value": 3.88
-        },
-        {
-          "date": "2026-09-23",
-          "value": 3.87
-        },
-        {
-          "date": "2026-09-22",
-          "value": 3.87
-        },
-        {
-          "date": "2026-09-21",
-          "value": 3.85
-        },
-        {
-          "date": "2026-09-18",
-          "value": 3.85
-        },
-        {
-          "date": "2026-09-17",
-          "value": 3.85
-        },
-        {
-          "date": "2026-09-16",
-          "value": 3.62
-        },
-        {
-          "date": "2026-09-15",
-          "value": 3.64
-        },
-        {
-          "date": "2026-09-14",
-          "value": 3.62
-        },
-        {
-          "date": "2026-09-11",
-          "value": 3.62
-        },
-        {
-          "date": "2026-09-10",
-          "value": 3.62
-        },
-        {
-          "date": "2026-09-09",
-          "value": 3.64
-        },
-        {
-          "date": "2026-09-08",
-          "value": 3.64
-        },
-        {
-          "date": "2026-09-04",
-          "value": 3.65
-        },
-        {
-          "date": "2026-09-03",
-          "value": 3.66
-        },
-        {
-          "date": "2026-09-02",
-          "value": 3.65
-        },
-        {
-          "date": "2026-09-01",
-          "value": 3.66
-        },
-        {
-          "date": "2026-08-31",
-          "value": 3.68
-        },
-        {
-          "date": "2026-08-28",
-          "value": 3.65
-        },
-        {
-          "date": "2026-08-27",
-          "value": 3.64
-        },
-        {
-          "date": "2026-08-26",
-          "value": 3.64
-        },
-        {
-          "date": "2026-08-25",
-          "value": 3.66
-        },
-        {
-          "date": "2026-08-24",
-          "value": 3.65
-        },
-        {
-          "date": "2026-08-21",
-          "value": 3.65
-        },
-        {
-          "date": "2026-08-20",
-          "value": 3.63
-        },
-        {
-          "date": "2026-08-19",
-          "value": 3.62
-        },
-        {
-          "date": "2026-08-18",
-          "value": 3.65
-        },
-        {
-          "date": "2026-08-17",
-          "value": 3.66
-        },
-        {
-          "date": "2026-08-14",
-          "value": 3.62
-        },
-        {
-          "date": "2026-08-13",
-          "value": 3.62
-        },
-        {
-          "date": "2026-08-12",
-          "value": 3.62
-        },
-        {
-          "date": "2026-08-11",
-          "value": 3.64
-        },
-        {
-          "date": "2026-08-10",
-          "value": 3.63
-        },
-        {
-          "date": "2026-08-07",
-          "value": 3.62
-        },
-        {
-          "date": "2026-08-06",
-          "value": 3.65
-        },
-        {
-          "date": "2026-08-05",
-          "value": 3.64
-        },
-        {
-          "date": "2026-08-04",
-          "value": 3.66
+          "date": "2026-07-31",
+          "value": 1.0
         },
         {
           "date": "2026-08-03",
-          "value": 3.65
+          "value": 0.0
         },
         {
-          "date": "2026-07-31",
-          "value": 3.66
+          "date": "2026-08-04",
+          "value": 1.0
+        },
+        {
+          "date": "2026-08-05",
+          "value": -1.0
+        },
+        {
+          "date": "2026-08-06",
+          "value": 0.0
+        },
+        {
+          "date": "2026-08-07",
+          "value": -3.0
+        },
+        {
+          "date": "2026-08-10",
+          "value": -2.0
+        },
+        {
+          "date": "2026-08-11",
+          "value": -1.0
+        },
+        {
+          "date": "2026-08-12",
+          "value": -3.0
+        },
+        {
+          "date": "2026-08-13",
+          "value": -3.0
+        },
+        {
+          "date": "2026-08-14",
+          "value": -3.0
+        },
+        {
+          "date": "2026-08-17",
+          "value": 1.0
+        },
+        {
+          "date": "2026-08-18",
+          "value": 0.0
+        },
+        {
+          "date": "2026-08-19",
+          "value": -3.0
+        },
+        {
+          "date": "2026-08-20",
+          "value": -2.0
+        },
+        {
+          "date": "2026-08-21",
+          "value": 0.0
+        },
+        {
+          "date": "2026-08-24",
+          "value": 0.0
+        },
+        {
+          "date": "2026-08-25",
+          "value": 1.0
+        },
+        {
+          "date": "2026-08-26",
+          "value": -1.0
+        },
+        {
+          "date": "2026-08-27",
+          "value": -1.0
+        },
+        {
+          "date": "2026-08-28",
+          "value": 0.0
+        },
+        {
+          "date": "2026-08-31",
+          "value": 3.0
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.0
+        },
+        {
+          "date": "2026-09-02",
+          "value": 0.0
+        },
+        {
+          "date": "2026-09-03",
+          "value": 1.0
+        },
+        {
+          "date": "2026-09-04",
+          "value": 0.0
+        },
+        {
+          "date": "2026-09-08",
+          "value": -1.0
+        },
+        {
+          "date": "2026-09-09",
+          "value": -1.0
+        },
+        {
+          "date": "2026-09-10",
+          "value": -3.0
+        },
+        {
+          "date": "2026-09-11",
+          "value": -3.0
+        },
+        {
+          "date": "2026-09-14",
+          "value": -3.0
+        },
+        {
+          "date": "2026-09-15",
+          "value": -1.0
+        },
+        {
+          "date": "2026-09-16",
+          "value": -3.0
+        },
+        {
+          "date": "2026-09-17",
+          "value": -5.0
+        },
+        {
+          "date": "2026-09-18",
+          "value": -5.0
+        },
+        {
+          "date": "2026-09-21",
+          "value": -5.0
+        },
+        {
+          "date": "2026-09-22",
+          "value": -3.0
+        },
+        {
+          "date": "2026-09-23",
+          "value": -3.0
+        },
+        {
+          "date": "2026-09-24",
+          "value": -2.0
+        },
+        {
+          "date": "2026-09-25",
+          "value": 0.0
+        },
+        {
+          "date": "2026-09-28",
+          "value": 0.0
+        },
+        {
+          "date": "2026-09-29",
+          "value": -2.0
+        },
+        {
+          "date": "2026-09-30",
+          "value": 0.0
+        },
+        {
+          "date": "2026-10-01",
+          "value": -3.0
+        },
+        {
+          "date": "2026-10-02",
+          "value": -2.0
+        },
+        {
+          "date": "2026-10-05",
+          "value": -1.0
+        },
+        {
+          "date": "2026-10-06",
+          "value": 0.0
+        },
+        {
+          "date": "2026-10-07",
+          "value": -2.0
+        },
+        {
+          "date": "2026-10-08",
+          "value": -3.0
+        },
+        {
+          "date": "2026-10-09",
+          "value": -3.0
+        },
+        {
+          "date": "2026-10-13",
+          "value": -1.0
+        },
+        {
+          "date": "2026-10-14",
+          "value": -2.0
+        },
+        {
+          "date": "2026-10-15",
+          "value": -1.0
+        },
+        {
+          "date": "2026-10-16",
+          "value": -2.0
+        },
+        {
+          "date": "2026-10-19",
+          "value": -3.0
+        },
+        {
+          "date": "2026-10-20",
+          "value": -2.0
+        },
+        {
+          "date": "2026-10-21",
+          "value": -2.0
+        },
+        {
+          "date": "2026-10-22",
+          "value": 0.0
+        },
+        {
+          "date": "2026-10-23",
+          "value": 2.0
+        },
+        {
+          "date": "2026-10-26",
+          "value": 3.0
+        },
+        {
+          "date": "2026-10-27",
+          "value": 5.0
+        },
+        {
+          "date": "2026-10-28",
+          "value": 4.0
+        },
+        {
+          "date": "2026-10-29",
+          "value": 4.0
+        },
+        {
+          "date": "2026-10-30",
+          "value": 5.0
+        },
+        {
+          "date": "2026-11-02",
+          "value": 5.0
+        },
+        {
+          "date": "2026-11-03",
+          "value": 7.0
+        },
+        {
+          "date": "2026-11-04",
+          "value": 4.0
+        },
+        {
+          "date": "2026-11-05",
+          "value": 2.0
+        },
+        {
+          "date": "2026-11-06",
+          "value": -1.0
+        },
+        {
+          "date": "2026-11-09",
+          "value": -2.0
+        },
+        {
+          "date": "2026-11-10",
+          "value": -1.0
+        },
+        {
+          "date": "2026-11-12",
+          "value": 0.0
+        },
+        {
+          "date": "2026-11-13",
+          "value": 0.0
+        },
+        {
+          "date": "2026-11-16",
+          "value": 3.0
+        },
+        {
+          "date": "2026-11-17",
+          "value": 2.0
+        },
+        {
+          "date": "2026-11-18",
+          "value": 0.0
+        },
+        {
+          "date": "2026-11-19",
+          "value": 1.0
+        },
+        {
+          "date": "2026-11-20",
+          "value": 2.0
+        },
+        {
+          "date": "2026-11-23",
+          "value": 2.0
+        },
+        {
+          "date": "2026-11-24",
+          "value": 4.0
+        },
+        {
+          "date": "2026-11-25",
+          "value": 5.0
+        },
+        {
+          "date": "2026-11-27",
+          "value": 8.0
+        },
+        {
+          "date": "2026-11-30",
+          "value": 13.0
+        },
+        {
+          "date": "2026-12-01",
+          "value": 12.0
+        },
+        {
+          "date": "2026-12-02",
+          "value": 9.0
+        },
+        {
+          "date": "2026-12-03",
+          "value": 3.0
+        },
+        {
+          "date": "2026-12-04",
+          "value": 1.0
+        },
+        {
+          "date": "2026-12-07",
+          "value": 1.0
+        },
+        {
+          "date": "2026-12-08",
+          "value": 1.0
+        },
+        {
+          "date": "2026-12-09",
+          "value": 1.0
         }
       ],
       "items": [],
       "error": null,
       "status": "ok",
-      "attribution": "© 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. The SOFR data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the SOFR data by Macro Monitor, does not endorse any particular republication, and has no liability for your use. Macro Monitor is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by Macro Monitor. SOFR Data are calculated using data provided under a license granted to the New York Fed by DTCC Solutions LLC, an affiliate of The Depository Trust & Clearing Corporation. Solutions, its affiliates, and third parties from which they obtained data have no liability for the content of this material. Amounts displayed in USD billions are converted by Macro Monitor from original USD; daily operation sums are derived by Macro Monitor."
+      "attribution": "© 2026 Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. The SOFR data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the SOFR data by Macro Monitor, does not endorse any particular republication, and has no liability for your use. Macro Monitor is not affiliated with the New York Fed. The New York Fed does not sanction, endorse, or recommend any products or services offered by Macro Monitor. SOFR Data are calculated using data provided under a license granted to the New York Fed by DTCC Solutions LLC, an affiliate of The Depository Trust & Clearing Corporation. Solutions, its affiliates, and third parties from which they obtained data have no liability for the content of this material. Amounts displayed in USD billions are converted by Macro Monitor from original USD; daily operation sums are derived by Macro Monitor. SOFR − IORB is calculated by Macro Monitor using Federal Reserve Board IORB data."
     },
     {
       "id": "rrp",
@@ -15679,8 +15679,8 @@
       "unit": "十亿美元",
       "maxAgeDays": 5,
       "note": "隔夜逆回购接受金额；按操作日期汇总，不是 H.4.1 全部逆回购余额。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
           "date": "2026-02-24",
@@ -16492,8 +16492,8 @@
       "unit": "十亿美元",
       "maxAgeDays": 5,
       "note": "隔夜 Full Allotment 回购接受金额日内合计；当日数据可能尚不完整，不是未到期余额。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
           "date": "2026-07-20",
@@ -16909,8 +16909,8 @@
       "unit": "十亿美元",
       "maxAgeDays": 5,
       "note": "Daily Treasury Statement：TGA Closing Balance 行，当日收盘余额。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
           "date": "2026-06-10",
@@ -17425,8 +17425,8 @@
       "unit": "十亿美元",
       "maxAgeDays": 10,
       "note": "周三时点：总资产与存款机构准备金；非周平均。每周发布，历史由成功采集逐步累积。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [
         {
           "date": "2026-12-02",
@@ -17451,8 +17451,8 @@
       "unit": "",
       "maxAgeDays": 60,
       "note": "官方货币政策 RSS，包括 FOMC 决议、纪要及其他政策公告；仅标题和原文链接。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [],
       "items": [
         {
@@ -17557,8 +17557,8 @@
       "unit": "",
       "maxAgeDays": 10,
       "note": "官方 H.4.1 RSS；仅标题、日期及原文链接。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
-      "lastSuccessAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
+      "lastSuccessAt": "2026-12-10T15:24:21.935161+00:00",
       "points": [],
       "items": [
         {
@@ -17813,7 +17813,7 @@
       "unit": "",
       "maxAgeDays": 7,
       "note": "BLS 官方 ICS 发布日程；时间在界面转为北京时间。未覆盖 BEA、QRA 与公司财报；计划可能调整。",
-      "attemptedAt": "2026-12-10T15:02:01.730758+00:00",
+      "attemptedAt": "2026-12-10T15:24:21.935161+00:00",
       "lastSuccessAt": null,
       "points": [],
       "items": [],
