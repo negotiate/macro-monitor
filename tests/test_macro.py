@@ -10,6 +10,17 @@ import collect
 from transforms import lagged, align_subtract, derived
 
 class MacroTests(unittest.TestCase):
+    def test_host_circuit_breaker_limits_repeated_transport_failures(self):
+        from urllib.error import URLError
+        collect._host_failures.clear()
+        try:
+            with patch.object(collect,'urlopen',side_effect=URLError('unreachable')) as f,patch.object(collect.time,'sleep'):
+                for _ in range(4):
+                    with self.assertRaises(URLError):collect.fetch('https://example.com/data')
+                self.assertEqual(f.call_count,6)
+            # The outage must not suppress different official publishers.
+            self.assertNotIn('another.example',collect._host_failures)
+        finally:collect._host_failures.clear()
     def test_fed_calendar_multiple_dates_and_dst(self):
         from datetime import date
         raw=json.dumps({'events':[{'month':'2026-07','days':'2, 3','title':'H.4.1','time':'4:30 p.m.'},{'month':'','days':'5','title':'No date'},{}]}).encode()

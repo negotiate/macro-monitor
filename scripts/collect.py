@@ -18,10 +18,12 @@ from pathlib import Path
 import re
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 import zipfile
 import sys
+from threading import Lock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from catalog import CATALOG, OFFICIAL_LINKS
 from macro import sources as macro_sources, extra_sources, Unavailable
@@ -39,17 +41,28 @@ NY_NOTICE = ('© 2026 Federal Reserve Bank of New York. Content from the New Yor
              'Amounts displayed in USD billions are converted by Macro Monitor from original USD; daily operation sums are derived by Macro Monitor.')
 
 
+_host_failures:dict[str,int]={}
+_host_lock=Lock()
+
 def fetch(url: str) -> bytes:
-    for attempt in range(3):
+    host=urlsplit(url).hostname or ''
+    with _host_lock:
+        if _host_failures.get(host,0)>=3:raise URLError('source host temporarily unavailable')
+    for attempt in range(2):
         try:
             req = Request(url, headers={'User-Agent': os.getenv('COLLECTOR_USER_AGENT', 'macro-monitor/0.1 personal research'), 'Accept': '*/*'})
-            with urlopen(req, timeout=25) as response:
-                return response.read(12_000_000)
+            with urlopen(req, timeout=15) as response:
+                body=response.read(12_000_000)
+            with _host_lock:_host_failures.pop(host,None)
+            return body
         except HTTPError as e:
-            if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
+            if e.code not in (429,500,502,503,504):raise
+            if attempt==1:
+                with _host_lock:_host_failures[host]=_host_failures.get(host,0)+1
                 raise
         except (URLError, TimeoutError):
-            if attempt == 2:
+            if attempt==1:
+                with _host_lock:_host_failures[host]=_host_failures.get(host,0)+1
                 raise
         time.sleep(2 ** attempt)
     raise RuntimeError('request failed')
@@ -362,9 +375,14 @@ def run(output: Path):
     if output.exists():
         # Invalid local JSON is a hard failure; never silently destroy a cache.
         old = {d['id']: d for d in json.loads(output.read_text(encoding='utf-8'))['datasets']}
+    with _host_lock:_host_failures.clear()
     now = datetime.now(timezone.utc).isoformat()
+    def collect_and_report(s):
+        d=collect_one(s,old.get(s[0],{}),now)
+        print(d['id'],d['status'],len(d['points']),len(d['items']),d['error'] or '',flush=True)
+        return d
     with ThreadPoolExecutor(max_workers=4) as pool:
-        datasets = list(pool.map(lambda s: collect_one(s, old.get(s[0], {}), now), SOURCES))
+        datasets = list(pool.map(collect_and_report, SOURCES))
     by={d['id']:d for d in datasets}
     for sid,legs in [('yields',[('DGS2','2Y'),('DGS5','5Y'),('DGS10','10Y'),('DGS30','30Y')]),('real',[('DFII10','10Y')])]:
         if sid not in by:continue
@@ -383,8 +401,7 @@ def run(output: Path):
     tmp = output.with_suffix('.tmp')
     tmp.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(',',':'), allow_nan=False) + '\n', encoding='utf-8')
     tmp.replace(output)
-    for d in datasets:
-        print(d['id'], d['status'], len(d['points']), len(d['items']), d['error'] or '')
+    print('Derived datasets:', len(datasets)-len(SOURCES),flush=True)
     return 0 if any(d['status'] == 'ok' for d in datasets) else 1
 
 
