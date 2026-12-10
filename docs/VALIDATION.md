@@ -1,19 +1,19 @@
-# 本地验证记录
+# 第一、二期验证记录
 
-验证日期：2026-12-10（北京时间）。独立项目目录 `macro-monitor`，使用 Node 24.24.0、Python 3.12.16；项目与 Actions 目标为 Node 22.12+ / Python 3.12。
+本机验证日期：2026-12-11（北京时间）。原仓库 `negotiate/macro-monitor` 的独立 checkout。使用便携 Node 22.16.0 与 Python 3.12.10。
 
 | 检查 | 结果 |
 | --- | --- |
-| `npm test` | 7 项前端数据状态与安全测试通过 |
-| `python -m unittest discover -s tests -v` | 9 项解析、单位换算、去重、时区、失败回退、原子写入测试通过 |
-| `npm run build` | TypeScript 检查和 Vite 生产构建通过 |
-| 生产子路径 | `/macro-monitor/` HTML 资产路径正确；打包含 `data/snapshot.json`；浏览器实际读取成功 |
-| 公开接口采集 | 10 个来源中 9 个成功，BLS ICS HTTP 403；没有替代为示例或虚构日程 |
-| 浏览器交互 | 总览、名义/实际收益率切换、曲线/趋势切换、公告搜索与缺失日历可见 |
-| 手机布局 | 390×844 视口检查；页面宽度与内容宽度均 375 CSS px，无整页横向溢出；导航可单独横向滚动 |
-| 浏览器错误 | 检查时未捕获到 console error |
-| 凭据模式检查 | 源码与快照未发现常见 GitHub/OpenAI 凭据模式；无实际 API key，未新增远程地址 |
+| Python 单元测试 | 22 项通过，覆盖原有解析及回退、确切月度差值/折年率、日期对齐、空值/零值、FRED 身份和许可、财政分页、BLS/BEA 时区、QRA 正文和发布计划关联 |
+| 前端测试 | 10 项通过（数据状态、来源链接、缺失值、差值、日期对齐与期限结构） |
+| TypeScript + Vite 生产构建 | 通过；`/macro-monitor/` 基础路径，ECharts chunk 约 635 kB（gzip 221 kB），存在体积提示但不影响构建 |
+| 官方源实采及缓存 | 201 个数据集（包括原始和派生），197 项采集状态 ok，4 项因 ICE 预先再分发许可缺失；192,600 条真实数值观测。VIX 一次 HTTP 404 触发 stale 并保留缓存，单独重试成功。 |
+| 发布日计划 | BLS/BEA 日历与源更新时间匹配后 93 项含明确发布计划日期，包含派生指标；其余不推算。 |
+| 拍卖数据迁移 | 修复旧 Treasury auctions_query 已停止更新；新 v2 字段并入，2026-12-09 拍卖结果可获得，未来公告含发行金额且空结果保持 null。 |
+| 日历 | BLS 官方 ICS 的 US-Eastern 自定义时区修复；BLS 313 项、BEA 169 项、FOMC 53 项；QRA 正文和下一期日程 19 项；Treasury 拍卖同步日历。 |
+| 快照校验 | 通过；重复 ID、非有限数、无效日期和凭据标记检测；生成 `SERIES_AUDIT.csv`。 |
+| 浏览器本地检查 | 总览、就业页的双趋势/当月与上月行业对比、通胀及财政页已打开检查，未捕获 console error。行业图检视后改为横向条形图。 |
 
-构建提示：ECharts 与应用当前打包约 604 kB（gzip 约 211 kB），产生大于 500 kB 的体积提示，不影响构建或运行；后续可按需分包。
+运行 `python scripts/collect.py` 后随即执行 `python scripts/validate_snapshot.py`，每源最新状态和错误以 `SERIES_AUDIT.csv` 为准；界面还会按照观测日期检查超龄，因此 ok 计数不代表全部指标实时更新。
 
-GitHub Actions / Pages 尚未在远程实际执行。README 包含授权、可见性确认、Pages 配置、分支保护和 key 管理说明。不能把本地构建通过当成已经完成部署。
+GitHub Actions 使用 `FRED_API_KEY` Repository Secret（可选）且未向前端传递。已核验的本地测试不等于远程部署；远程结果以 GitHub Actions 为准。第三期尚未实现；未接入与限制详见 README.md 和 SOURCES.md。

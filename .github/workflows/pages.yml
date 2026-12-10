@@ -33,16 +33,19 @@ jobs:
         continue-on-error: true
         env:
           COLLECTOR_USER_AGENT: macro-monitor/0.1 personal research
-          # Future keys use Secrets here, never VITE_* or JSON. MVP needs no key.
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/collect.py
       - name: Report unavailable sources
         if: steps.collect.outcome == 'failure'
         run: echo '::warning::All collectors failed. Deploying retained data with missing/stale indicators.'
+      # Corrupt cache must fail deployment, outside continue-on-error.
+      - name: Validate snapshot and generate series audit
+        run: python scripts/validate_snapshot.py
       - name: Save cache for the next run
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/data/snapshot.json
+          git add public/data/snapshot.json docs/SERIES_AUDIT.csv
           if ! git diff --cached --quiet; then
             git commit -m 'chore: update official data snapshot [skip ci]'
             git push

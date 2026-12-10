@@ -21,6 +21,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 import zipfile
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog import CATALOG, OFFICIAL_LINKS
+from macro import sources as macro_sources, extra_sources, Unavailable
 
 ROOT = Path(__file__).resolve().parents[1]
 NY = 'https://markets.newyorkfed.org/api'
@@ -219,9 +223,9 @@ def parse_rss(raw: bytes, category: str) -> list[dict]:
     return sorted(items, key=lambda i: i['date'], reverse=True)[:40]
 
 
-def parse_ics(raw: bytes) -> list[dict]:
+def parse_ics(raw: bytes, category='BLS', base_url='https://www.bls.gov/schedule/') -> list[dict]:
     from zoneinfo import ZoneInfo
-    content = re.sub(r'\r?\n[ \t]', '', raw.decode('utf-8-sig'))
+    content = re.sub(r'\n[ \t]', '', raw.decode('utf-8-sig').replace('\r', ''))
     items = []
     for event in content.split('BEGIN:VEVENT')[1:]:
         event = event.split('END:VEVENT')[0]
@@ -238,15 +242,18 @@ def parse_ics(raw: bytes) -> list[dict]:
             dt = datetime.strptime(date, '%Y%m%d').replace(tzinfo=ZoneInfo('America/New_York'))
         else:
             dt = datetime.strptime(date.rstrip('Z'), '%Y%m%dT%H%M%S')
-            zone = timezone.utc if date.endswith('Z') else ZoneInfo(key.split('TZID=')[-1] if 'TZID=' in key else 'America/New_York')
+            tzid=key.split('TZID=')[-1] if 'TZID=' in key else 'America/New_York'
+            # BLS VTIMEZONE uses its own US-Eastern identifier.
+            tzid={'US-Eastern':'America/New_York'}.get(tzid,tzid)
+            zone = timezone.utc if date.endswith('Z') else ZoneInfo(tzid)
             dt = dt.replace(tzinfo=zone)
         title = fields.get('SUMMARY', '').replace('\\,', ',').replace('\\n', ' ')
         if not title:
             continue
-        url = fields.get('URL', 'https://www.bls.gov/schedule/')
-        if not url.startswith('https://www.bls.gov/'):
-            url = 'https://www.bls.gov/schedule/'
-        items.append({'date': dt.isoformat(), 'title': title, 'url': url, 'category': 'BLS', 'timeZone': 'America/New_York'})
+        url = fields.get('URL', base_url)
+        if not url.startswith('https://'+base_url.split('/')[2]+'/'):
+            url = base_url
+        items.append({'date': dt.isoformat(), 'title': title, 'url': url, 'category': category, 'timeZone': 'UTC' if date.endswith('Z') else 'America/New_York', 'allDay':len(date)==8})
     if not items:
         raise ValueError('calendar events missing')
     return sorted(items, key=lambda i: i['date'])
@@ -272,6 +279,9 @@ SOURCES = [
 ]
 
 
+SOURCES += macro_sources() + extra_sources()
+
+
 def validate(payload):
     if not payload.get('points') and not payload.get('items'):
         raise ValueError('empty source payload')
@@ -289,21 +299,60 @@ def collect_one(source, previous, now):
     result = dict(id=sid, name=name, source=publisher, sourceUrl=url, unit=unit, maxAgeDays=max_age, note=note,
                   attemptedAt=now, lastSuccessAt=previous.get('lastSuccessAt'), points=previous.get('points', []),
                   items=previous.get('items', []), error=None, status='missing')
-    if sid in ('sofr', 'sofr_iorb', 'rrp', 'srf'):
+    for key in ('metadata','records','missingDates','freshnessDate','asOf','attribution'):
+        if key in previous: result[key]=previous[key]
+    if previous.get('metadata'): result.update(unit=previous.get('unit',unit), source=previous.get('source',publisher),maxAgeDays=previous.get('maxAgeDays',max_age))
+    entry=next((e for e in CATALOG if e['id']==sid),None)
+    if entry: result.update(group=entry['group'],kind=entry['kind'])
+    elif sid.startswith('ny_'): result['group']='美国流动性'
+    elif sid in ('buybacks','auctions','bill_share','interest','maturities','qra') or sid.startswith(('funding_','tax_','tic_')): result['group']='财政与美债'
+    elif sid=='ACMTP10': result['group']='金融风险'
+    if sid in ('sofr', 'sofr_iorb', 'rrp', 'srf') or sid.startswith('ny_'):
         result['attribution'] = NY_NOTICE.replace('© 2026', '© ' + now[:4])
         if sid == 'sofr_iorb':
             result['attribution'] += ' SOFR − IORB is calculated by Macro Monitor using Federal Reserve Board IORB data.'
     try:
         payload = loader()
+        if payload.get('unavailableReason'):
+            meta=payload.get('metadata') or {}
+            result.update(metadata=meta,unit=meta.get('originalUnit',unit),source=meta.get('publisher',publisher)+' via FRED' if meta.get('publisher') else publisher,error=payload['unavailableReason'],points=[],items=[],status='missing')
+            return result
         validate(payload)
-        if sid == 'h41':
+        if payload.get('metadata'):
+            freq=payload['metadata']['frequency'].lower()
+            result['maxAgeDays']= 200 if 'quarter' in freq else 75 if 'month' in freq else 16 if 'week' in freq else 5
+        if sid == 'h41' or sid.startswith('tic_'):
             merged = {(p['date'], p.get('tenor')): p for p in result['points'] + payload['points']}
             payload['points'] = sorted(merged.values(), key=lambda p: (p['date'], p.get('tenor', '')))[-1040:]
         result.update(payload, status='ok', lastSuccessAt=now)
     except Exception as e:
         result['status'] = 'stale' if result['points'] or result['items'] else 'missing'
-        result['error'] = 'HTTP ' + str(e.code) if isinstance(e, HTTPError) else ('解析或格式校验失败' if isinstance(e, (ValueError, KeyError, ET.ParseError)) else '网络连接或源站不可用')
+        result['error'] = str(e) if isinstance(e,Unavailable) else 'HTTP ' + str(e.code) if isinstance(e, HTTPError) else ('解析或格式校验失败' if isinstance(e, (ValueError, KeyError, ET.ParseError)) else '网络连接或源站不可用')
     return result
+
+
+def match_release_dates(datasets):
+    """Only associate a published schedule when its date equals source update.
+
+    The calendar is evidence of the official *scheduled* date, not proof that
+    a release occurred at that instant. Do not infer dates for other series.
+    """
+    by={d['id']:d for d in datasets}
+    groups=[('calendar','Consumer Price Index',{'CPIAUCSL','CPIAUCNS','CPILFESL','CPILFENS','CUSR0000SAH1','CPIENGSL'}),
+            ('calendar','Producer Price Index',{'PPIFIS','PPIFES'}),
+            ('calendar','Employment Situation',{'PAYEMS','USPRIV','USGOVT','UNRATE','U6RATE','CIVPART','EMRATIO','LNS11300060','LNS12300060','CES0500000003','AWHAETP','TEMPHELPS','LNS12500000','LNS12600000','USMINE','USCONS','MANEMP','USTPU','USINFO','USFIRE','USPBS','USEHS','USLAH','USSERV'}),
+            ('calendar','Job Openings and Labor Turnover Survey',{'JTSJOL','JTSHIL','JTSQUL','JTSLDL'}),
+            ('calendar_bea','Personal Income and Outlays',{'PCEPI','PCEPILFE','PCEC96','DSPIC96','PSAVERT'}),
+            ('calendar_bea','GDP',{'GDP','GDPC1','CP'})]
+    for calendar_id,title,ids in groups:
+        events=by.get(calendar_id,{}).get('items',[])
+        for sid in ids:
+            d=by.get(sid,{});meta=d.get('metadata')
+            if not meta:continue
+            try: updated=datetime.strptime(meta.get('sourceUpdatedAt',''),'%b %d, %Y').date().isoformat()
+            except ValueError:continue
+            event=next((i for i in events if i['title'].startswith(title) and i['date'][:10]==updated),None)
+            if event:meta.update(releaseDate=updated,releaseBasis='官方日历计划日期与 FRED 源更新时间一致；实际发布仍以原始报告为准',releaseSourceUrl=event['url'])
 
 
 def run(output: Path):
@@ -314,10 +363,23 @@ def run(output: Path):
     now = datetime.now(timezone.utc).isoformat()
     with ThreadPoolExecutor(max_workers=4) as pool:
         datasets = list(pool.map(lambda s: collect_one(s, old.get(s[0], {}), now), SOURCES))
-    snapshot = {'schemaVersion': 1, 'generatedAt': now, 'datasets': datasets}
+    by={d['id']:d for d in datasets}
+    for sid,legs in [('yields',[('DGS2','2Y'),('DGS5','5Y'),('DGS10','10Y'),('DGS30','30Y')]),('real',[('DFII10','10Y')])]:
+        if sid not in by:continue
+        target=by[sid]
+        history=[dict(p,tenor=tenor) for parent,tenor in legs for p in by.get(parent,{}).get('points',[])]
+        # Fresh direct Treasury observations win on overlap, FRED backfills history.
+        merged={(p['date'],p.get('tenor')):p for p in old.get(sid,{}).get('points',[])+history+target['points']}
+        target['points']=sorted(merged.values(),key=lambda p:(p['date'],p.get('tenor','')))
+        target['note']+=' 历史以美国财政部数据 via FRED 补齐至 2004 年（按可用性）。'
+    match_release_dates(datasets)
+    from transforms import derived
+    datasets += derived(datasets,now)
+    snapshot = {'schemaVersion': 1, 'generatedAt': now, 'datasets': datasets, 'officialLinks':OFFICIAL_LINKS,
+                'vintage':{'capturedAt':now,'method':'latest snapshot; immutable vintages deferred to phase 3'}}
     output.parent.mkdir(parents=True, exist_ok=True)
     tmp = output.with_suffix('.tmp')
-    tmp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    tmp.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(',',':'), allow_nan=False) + '\n', encoding='utf-8')
     tmp.replace(output)
     for d in datasets:
         print(d['id'], d['status'], len(d['points']), len(d['items']), d['error'] or '')
