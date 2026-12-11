@@ -17,3 +17,5 @@
 运行 `python scripts/collect.py` 后随即执行 `python scripts/validate_snapshot.py`，每源最新状态和错误以 `SERIES_AUDIT.csv` 为准；界面还会按照观测日期检查超龄，因此 ok 计数不代表全部指标实时更新。
 
 GitHub Actions 使用 `FRED_API_KEY` Repository Secret（可选）且未向前端传递。已核验的本地测试不等于远程部署；远程结果以 GitHub Actions 为准。第三期尚未实现；未接入与限制详见 README.md 和 SOURCES.md。
+
+2026-12-11 补充：Fed 统计日历 JSON 实采 223 项、NY Fed 官方经济指标日历 117 项、Cleveland Fed Nowcast 12 个序列（16 条当前预测）均成功。最新本机快照共 215 数据集（211 ok / 4 许可限制）、192,616 个数值观测；加测三项解析与源站失败隔离测试后 Python 共 26 项通过。

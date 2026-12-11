@@ -5,10 +5,58 @@ import unittest
 from unittest.mock import patch
 import json
 import macro
+import additional
 import collect
 from transforms import lagged, align_subtract, derived
 
 class MacroTests(unittest.TestCase):
+    def test_verified_seed_preserves_real_cache_and_restricted_status(self):
+        import csv,tempfile
+        from seed_cache import supplement
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);row=dict(id='X',status='ok',name='Test',rights='Public Domain: Citation Requested',frequency='Monthly',source='BLS via FRED',unit='Index',seasonal_adjustment='SA',source_updated='Dec 10, 2026',release_date='未提供 / 未核验',last_success='2026-12-10T00:00:00Z',url='https://fred.stlouisfed.org/series/X',release_basis='',release_url='')
+            with (p/'metadata.csv').open('w',encoding='utf-8',newline='') as f:
+                writer=csv.DictWriter(f,fieldnames=row.keys());writer.writeheader();writer.writerow(row)
+            (p/'points-00.json').write_text(json.dumps({'X':[[20261101,0],[20261201,2]]}))
+            seed=supplement({},p)['X'];self.assertEqual(seed['status'],'stale');self.assertEqual(seed['points'][0]['value'],0)
+            self.assertEqual(seed['lastSuccessAt'],'2026-12-10T00:00:00Z')
+            recent={'points':[{'date':'2026-12-01','value':3}]}
+            self.assertEqual(supplement({'X':recent},p)['X'],recent)
+            restricted={'metadata':{'rights':'Copyrighted: Pre-Approval Required'},'points':[]}
+            self.assertEqual(supplement({'X':restricted},p)['X'],restricted)
+    def test_host_circuit_breaker_limits_repeated_transport_failures(self):
+        from urllib.error import URLError
+        collect._host_failures.clear()
+        try:
+            with patch.object(collect,'urlopen',side_effect=URLError('unreachable')) as f,patch.object(collect.time,'sleep'):
+                for _ in range(4):
+                    with self.assertRaises(URLError):collect.fetch('https://example.com/data')
+                self.assertEqual(f.call_count,6)
+            # The outage must not suppress different official publishers.
+            self.assertNotIn('another.example',collect._host_failures)
+        finally:collect._host_failures.clear()
+    def test_fed_calendar_multiple_dates_and_dst(self):
+        from datetime import date
+        raw=json.dumps({'events':[{'month':'2026-07','days':'2, 3','title':'H.4.1','time':'4:30 p.m.'},{'month':'','days':'5','title':'No date'},{}]}).encode()
+        result=additional.parse_fed_calendar(raw,date(2026,7,1))
+        self.assertEqual([x['date'] for x in result],['2026-07-02T16:30:00-04:00','2026-07-03T16:30:00-04:00'])
+
+    def test_ny_calendar_uses_explicit_month_and_times(self):
+        raw=b'<td class="ts-data-table-head"><div>July 2026</div></td><a href="/research/calendars/i-aug26.html">NEXT MONTH</a><table class="research-table-1col greyborder"><div>03<br/><br/><span class="ts-accordion-content"><a href="/x">Example</a><br/>(08:30)</span></div></table>'
+        events,next_url=additional.parse_ny_calendar(raw)
+        self.assertEqual(events[0]['date'],'2026-07-03T08:30:00-04:00')
+        self.assertTrue(next_url.endswith('i-aug26.html'))
+
+    def test_nowcast_blank_released_measure_is_not_zero(self):
+        from datetime import date
+        tables=[]
+        for mode,caption in additional.CAPTIONS.items():
+            period='2026:Q3' if mode=='quarter' else 'July 2026'
+            tables.append(f'<caption>{caption}</caption><tbody><tr><td>{period}</td><td></td><td>0</td><td>1.1</td><td>1.2</td><td>7/3</td></tr></tbody>')
+        result=additional.parse_nowcasts(''.join(tables).encode(),date(2026,7,3))
+        self.assertEqual(result['mom'][0]['cpi'],[])
+        self.assertEqual(result['mom'][0]['core_cpi'][0]['value'],0)
+        self.assertEqual(result['quarter'][1],'2026-07-03')
     def test_calendar_lags_do_not_cross_missing_months(self):
         p=[dict(date='2026-01-01',value=100),dict(date='2026-03-01',value=103)]
         self.assertEqual(lagged(p),[])

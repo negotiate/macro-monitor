@@ -1,0 +1,62 @@
+name: Feature branch data preview
+on:
+  push:
+    branches: ['codex/official-nowcast-calendars']
+  workflow_dispatch:
+
+# A branch-specific preview: deliberately never deploys or changes main.
+permissions:
+  contents: read
+
+concurrency:
+  group: macro-monitor-feature-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/codex/official-nowcast-calendars'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: python -m pip install -r requirements.txt
+      - run: npm ci
+      - run: python -m unittest discover -s tests -v
+      - run: npm test
+      - name: Collect branch snapshot
+        id: collect
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/collect.py
+      - name: Validate branch snapshot
+        run: python scripts/validate_snapshot.py
+      - name: Save branch cache (never main)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/snapshot.json docs/SERIES_AUDIT.csv
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: refresh feature branch data [skip ci]'
+            git push origin HEAD:refs/heads/codex/official-nowcast-calendars
+          fi
+      - run: npm run build
+        env:
+          VITE_BASE_PATH: /
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macro-monitor-feature-preview
+          path: |
+            dist
+            docs/SERIES_AUDIT.csv
+          retention-days: 7
